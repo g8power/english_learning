@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AI 每日英語特訓 (v2.0)</title>
+    <title>AI 英語教練 v3.0 (多元題型)</title>
     <style>
         :root {
             --primary: #6c5ce7;
+            --secondary: #a29bfe;
             --success: #00b894;
             --danger: #d63031;
-            --bg: #dfe6e9;
+            --bg: #f5f6fa;
             --card: #ffffff;
             --text: #2d3436;
         }
@@ -23,144 +24,166 @@
 
         header {
             background: var(--primary); color: white; padding: 15px; text-align: center;
-            font-size: 1.2rem; font-weight: bold; flex-shrink: 0;
+            font-size: 1.1rem; font-weight: bold; flex-shrink: 0;
             display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
         
-        #settings-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: white; width: auto; padding: 0 10px;}
+        #settings-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: white; padding: 0 10px;}
 
         #app { flex: 1; padding: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow-y: auto; }
 
         .card {
-            background: var(--card); border-radius: 15px; padding: 25px; width: 100%; max-width: 400px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; animation: fadeIn 0.3s ease;
-            position: relative;
+            background: var(--card); border-radius: 20px; padding: 25px; width: 100%; max-width: 450px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08); text-align: center; animation: fadeIn 0.4s ease;
+            position: relative; display: flex; flex-direction: column; align-items: center;
         }
 
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
 
-        h2 { margin-top: 0; color: var(--primary); }
+        h2 { margin: 0 0 10px 0; color: var(--primary); }
+        p { color: #636e72; line-height: 1.6; }
+
+        /* Inputs */
         input[type="text"], input[type="password"] {
-            width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 10px; font-size: 1rem; margin: 10px 0; outline: none;
+            width: 100%; padding: 15px; border: 2px solid #dfe6e9; border-radius: 12px; 
+            font-size: 1.1rem; margin: 15px 0; outline: none; transition: 0.3s;
+            background: #fdfdfd;
         }
-        input:focus { border-color: var(--primary); }
+        input:focus { border-color: var(--primary); background: #fff; }
 
-        button {
-            background: var(--primary); color: white; border: none; padding: 12px; border-radius: 50px;
+        /* Buttons */
+        button.action-btn {
+            background: var(--primary); color: white; border: none; padding: 15px; border-radius: 50px;
             font-size: 1rem; cursor: pointer; width: 100%; font-weight: bold; margin-top: 10px;
+            transition: transform 0.1s, background 0.2s;
+            box-shadow: 0 4px 6px rgba(108, 92, 231, 0.2);
         }
-        button:disabled { background: #b2bec3; cursor: not-allowed; }
-        button.secondary { background: #636e72; }
+        button.action-btn:active { transform: scale(0.98); }
+        button.secondary { background: #b2bec3; box-shadow: none; color: #2d3436; }
         
-        /* Loading Spinner */
+        /* Multiple Choice Buttons */
+        .options-grid {
+            display: grid; grid-template-columns: 1fr; gap: 10px; width: 100%; margin: 15px 0;
+        }
+        .option-btn {
+            background: white; border: 2px solid #dfe6e9; padding: 15px; border-radius: 12px;
+            font-size: 1rem; cursor: pointer; text-align: left; transition: 0.2s; color: #2d3436;
+        }
+        .option-btn:hover { border-color: var(--secondary); background: #f8f9fa; }
+        .option-btn.selected { border-color: var(--primary); background: #eef2ff; color: var(--primary); font-weight: bold; }
+        .option-btn.correct { border-color: var(--success); background: #e6fffa; color: var(--success); }
+        .option-btn.wrong { border-color: var(--danger); background: #fff5f5; color: var(--danger); }
+
+        /* Loader */
         .loader {
-            border: 5px solid #f3f3f3; border-top: 5px solid var(--primary); border-radius: 50%;
-            width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; display: none;
+            border: 4px solid #f3f3f3; border-top: 4px solid var(--primary); border-radius: 50%;
+            width: 35px; height: 35px; animation: spin 1s linear infinite; margin: 20px auto; display: none;
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        /* Status & Quiz UI */
-        .badge { display: inline-block; padding: 5px 10px; border-radius: 15px; font-size: 0.8rem; margin-bottom: 10px; background: #eee; }
-        .feedback { margin-top: 15px; font-weight: bold; min-height: 24px; }
-        .feedback.correct { color: var(--success); }
-        .feedback.wrong { color: var(--danger); }
+        /* Components */
+        .badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; margin-bottom: 15px; background: #eef2ff; color: var(--primary); font-weight: bold; letter-spacing: 0.5px; text-transform: uppercase;}
+        .feedback { margin-top: 15px; font-weight: bold; min-height: 24px; padding: 10px; border-radius: 8px; width: 100%; }
+        .feedback.correct { background: #e6fffa; color: var(--success); }
+        .feedback.wrong { background: #fff5f5; color: var(--danger); }
+        
         .screen { display: none; width: 100%; flex-direction: column; align-items: center; }
         .active { display: flex; }
-        .progress-container { width: 100%; background: #eee; height: 8px; border-radius: 4px; margin-bottom: 15px; overflow: hidden;}
-        .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
         
+        .progress-bar-bg { width: 100%; background: #dfe6e9; height: 6px; border-radius: 3px; margin-bottom: 20px; overflow: hidden;}
+        .progress-bar-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+        
+        /* Mic Button */
         button.mic-btn {
-            background: var(--success); width: 50px; height: 50px; border-radius: 50%; margin: 10px auto;
-            display: flex; align-items: center; justify-content: center; position: relative;
+            background: white; border: 2px solid #dfe6e9; width: 60px; height: 60px; border-radius: 50%; 
+            margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer;
+            transition: 0.2s; color: #636e72;
         }
-        button.mic-btn.listening { background: var(--danger); animation: pulse 1.5s infinite; }
-        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(214, 48, 49, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(214, 48, 49, 0); } 100% { box-shadow: 0 0 0 0 rgba(214, 48, 49, 0); } }
+        button.mic-btn.listening { background: #ff7675; border-color: #ff7675; color: white; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 118, 117, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(255, 118, 117, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 118, 117, 0); } }
 
-        /* API Key Modal */
+        /* API Modal */
         #api-modal {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(2px);
             display: none; justify-content: center; align-items: center; z-index: 100;
         }
-        .modal-content {
-            max-height: 80vh; overflow-y: auto;
-        }
-        
-        pre { background: #eee; padding: 10px; border-radius: 5px; text-align: left; font-size: 0.8rem; overflow-x: auto; white-space: pre-wrap; }
+        .modal-content { max-height: 85vh; overflow-y: auto; text-align: left; }
     </style>
 </head>
 <body>
 
 <header>
-    <span>Gemini English Coach</span>
+    <span>Daily English AI v3.0</span>
     <button id="settings-btn" onclick="openApiModal()">⚙️</button>
 </header>
 
 <div id="api-modal">
     <div class="card modal-content">
-        <h3>設定 (Settings)</h3>
+        <h3 style="margin-top:0;">設定 (Settings)</h3>
         
-        <label style="display:block; text-align:left; font-size:0.9rem; font-weight:bold;">1. API Key:</label>
-        <input type="password" id="api-key-input" placeholder="貼上 API Key...">
+        <label style="font-size:0.9rem; font-weight:bold;">API Key:</label>
+        <input type="password" id="api-key-input" placeholder="貼上 Google Gemini API Key...">
         
-        <label style="display:block; text-align:left; font-size:0.9rem; font-weight:bold; margin-top:10px;">2. Model Name (模型名稱):</label>
-        <input type="text" id="model-name-input" placeholder="例如: gemini-2.0-flash-exp" value="gemini-2.0-flash-exp">
-        <div style="font-size:0.8rem; color:#666; text-align:left; margin-bottom:10px;">
-            如果發生 404 錯誤，請嘗試：<br>
-            - gemini-2.0-flash-exp<br>
-            - gemini-1.5-flash-001<br>
-            - gemini-1.5-flash
-        </div>
-
-        <button class="secondary" onclick="checkAvailableModels()" style="background:#0984e3; margin-bottom: 10px;">🔍 檢查可用模型 (List Models)</button>
-        <div id="model-list-result" style="display:none;"><pre id="model-list-text"></pre></div>
-
-        <button onclick="saveSettings()">儲存並關閉</button>
-        <button class="secondary" onclick="closeApiModal()">取消</button>
+        <label style="font-size:0.9rem; font-weight:bold; margin-top:10px;">Model Name:</label>
+        <input type="text" id="model-name-input" value="gemini-2.0-flash-exp">
+        
+        <button class="action-btn" onclick="saveSettings()">儲存 (Save)</button>
+        <button class="action-btn secondary" onclick="closeApiModal()">取消 (Cancel)</button>
     </div>
 </div>
 
 <div id="app">
     <div id="screen-home" class="screen active card">
-        <h2>👋 Hello!</h2>
+        <h2>👋 Welcome!</h2>
         <div class="badge" id="level-display">Level: Beginner</div>
-        <p>點擊開始後，AI 將為您量身打造 <br><b>20 個全新題目</b>。</p>
+        <p>今日挑戰：<b>20 個多元題型</b><br>包含單字、文法、改錯與情境對話。</p>
         
         <div class="loader" id="ai-loader"></div>
-        <p id="loading-text" style="display:none; font-size:0.9rem; color:#666;">AI 正在思考題目中...<br>(約需 5-10 秒)</p>
+        <p id="loading-text" style="display:none; font-size:0.9rem; color:#666;">AI 正在設計題庫中...</p>
 
-        <div style="text-align: left; width: 100%; margin: 15px 0; background: #f1f2f6; padding: 10px; border-radius: 8px; font-size: 0.9rem;">
-            <strong>📊 上次紀錄:</strong> <span id="last-log">無</span>
+        <div style="width: 100%; margin: 15px 0; background: #f1f2f6; padding: 15px; border-radius: 12px; font-size: 0.9rem; text-align:left;">
+            <strong>📊 學習數據:</strong> <br>
+            <span id="last-log" style="color:#636e72;">尚無紀錄</span>
         </div>
 
-        <button onclick="startQuiz()" id="start-btn">🤖 請 AI 出題 (Start)</button>
+        <button onclick="startQuiz()" id="start-btn" class="action-btn">🚀 開始今日特訓</button>
     </div>
 
     <div id="screen-quiz" class="screen" style="display:none;">
-        <div style="display:flex; justify-content:space-between; width:100%; max-width:400px; color:#636e72; font-size:0.9rem; margin-bottom:5px;">
+        <div style="display:flex; justify-content:space-between; width:100%; max-width:450px; color:#636e72; font-size:0.9rem; margin-bottom:8px;">
             <span id="q-counter">Q: 1/20</span>
             <span id="score-display">Score: 0</span>
         </div>
-        <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-bar"></div></div>
 
         <div class="card">
-            <div class="badge" id="q-type">Vocabulary</div>
-            <h3 id="q-text" style="font-size: 1.3rem; margin: 20px 0;">Question...</h3>
+            <div class="badge" id="q-type">TYPE</div>
             
-            <input type="text" id="answer-input" placeholder="Type or Speak answer..." autocomplete="off">
+            <h3 id="q-text" style="font-size: 1.25rem; margin: 10px 0 25px 0; line-height: 1.4;">Question...</h3>
             
-            <button class="mic-btn" id="mic-btn" onclick="toggleSpeech()">🎤</button>
-            <div id="feedback-msg" class="feedback"></div>
+            <div id="input-area" style="width:100%;">
+                <input type="text" id="answer-input" placeholder="Type answer..." autocomplete="off">
+                <div style="display:flex; justify-content:center; gap:15px;">
+                    <button class="mic-btn" id="mic-btn" onclick="toggleSpeech()">🎤</button>
+                </div>
+            </div>
 
-            <button onclick="checkAnswer()" id="submit-btn">送出 (Submit)</button>
-            <button onclick="nextQuestion()" id="next-btn" style="display:none;">下一題 (Next)</button>
+            <div id="choice-area" class="options-grid" style="display:none;">
+                </div>
+
+            <div id="feedback-msg" class="feedback" style="display:none;"></div>
+
+            <button onclick="submitAnswer()" id="submit-btn" class="action-btn">送出 (Submit)</button>
+            <button onclick="nextQuestion()" id="next-btn" class="action-btn secondary" style="display:none;">下一題 (Next)</button>
         </div>
     </div>
 
     <div id="screen-result" class="screen card" style="display:none;">
-        <h2>測驗完成！</h2>
-        <h1 id="final-score" style="color: var(--primary); font-size: 3rem; margin: 10px 0;">0</h1>
-        <p id="level-adjustment-msg">Analyzing...</p>
-        <button onclick="goHome()">回首頁</button>
+        <h2>🎉 完成挑戰！</h2>
+        <h1 id="final-score" style="color: var(--primary); font-size: 3.5rem; margin: 10px 0;">0</h1>
+        <p id="level-adjustment-msg">Analyzing performance...</p>
+        <button onclick="goHome()" class="action-btn">回首頁</button>
     </div>
 </div>
 
@@ -171,44 +194,56 @@
     let modelName = localStorage.getItem('gemini_model_name') || 'gemini-2.0-flash-exp';
 
     let userState = {
-        level: 1, // 1=Beginner, 2=Elementary, 3=Intermediate, 4=Upper-Int, 5=Advanced
+        level: 1, 
         history: []
     };
 
-    let currentSession = { questions: [], currentIndex: 0, score: 0 };
+    // State for current session
+    let currentSession = { questions: [], currentIndex: 0, score: 0, selectedOption: null };
 
-    // --- Core: Fetch from Gemini ---
+    // --- Core: Prompt Engineering (The Magic) ---
     async function generateQuestions(level) {
-        if (!apiKey) {
-            alert("請先點擊右上角 ⚙️ 設定 Gemini API Key！");
-            return null;
-        }
+        if (!apiKey) { alert("請先設定 API Key"); return null; }
 
         const levelNames = ["Beginner", "Elementary", "Intermediate", "Upper-Intermediate", "Advanced"];
         const levelName = levelNames[level - 1] || "Beginner";
 
+        // 更複雜的 Prompt，要求多樣化題型
         const prompt = `
-            You are an English teacher. Generate ${TOTAL_QUESTIONS} English questions for a student at level: "${levelName}".
-            Mix vocabulary questions (Chinese to English) and simple grammar fill-in-the-blanks.
+            Act as an expert English teacher. Generate ${TOTAL_QUESTIONS} distinct English questions for a "${levelName}" level student.
             
-            STRICT RESPONSE FORMAT:
-            You must return ONLY a raw JSON array. Do not use Markdown block. Do not include "json" text.
-            The JSON structure must be:
+            You MUST mix these 4 types of questions randomly:
+            1. "translate": Chinese to English translation (e.g., words or sentences).
+            2. "grammar": Fill in the blank (user types the missing word).
+            3. "choice": Multiple choice grammar or vocabulary (provide 3-4 options).
+            4. "fix": Give a sentence with ONE error, user must type the CORRECTED version (or just the corrected word).
+
+            STRICT JSON RESPONSE FORMAT (No Markdown):
             [
-                { "q": "Question text here", "a": ["answer1", "answer2"] },
-                ...
+                { 
+                    "type": "translate", 
+                    "q": "蘋果的英文是？", 
+                    "a": "apple" 
+                },
+                { 
+                    "type": "choice", 
+                    "q": "She ___ to school yesterday.", 
+                    "options": ["go", "went", "gone"], 
+                    "a": "went" 
+                },
+                {
+                    "type": "fix",
+                    "q": "Correct the error: He don't like pizza.",
+                    "a": "doesn't"
+                }
             ]
             
-            Example:
-            [
-                { "q": "蘋果的英文是？", "a": ["apple"] },
-                { "q": "I ___ a student.", "a": ["am"] }
-            ]
-            
-            Ensure the array contains exactly ${TOTAL_QUESTIONS} items.
+            Rules:
+            - Answer "a" should be concise. 
+            - For "fix" type, accept the full corrected sentence OR the keyword.
+            - Provide variety in topics (daily life, travel, business).
         `;
 
-        // 使用設定中的 Model Name
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
 
         try {
@@ -219,49 +254,16 @@
             });
 
             const data = await response.json();
-            
-            if (data.error) throw new Error(JSON.stringify(data.error));
+            if (data.error) throw new Error(data.error.message || "API Error");
 
             let rawText = data.candidates[0].content.parts[0].text;
             rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
-            const questions = JSON.parse(rawText);
-            return questions;
+            return JSON.parse(rawText);
 
         } catch (error) {
             console.error(error);
-            let errMsg = error.message;
-            if (errMsg.includes("404")) {
-                errMsg = `模型 (${modelName}) 找不到。\n請點擊右上角⚙️，並嘗試更換模型名稱 (例如 gemini-1.5-flash-001)。`;
-            }
-            alert("AI 生成失敗: " + errMsg);
+            alert("生成失敗: " + error.message + "\n請嘗試更換 Model 名稱。");
             return null;
-        }
-    }
-
-    // --- Utility: List Models ---
-    async function checkAvailableModels() {
-        const keyInput = document.getElementById('api-key-input').value.trim();
-        if (!keyInput) { alert("請先輸入 API Key"); return; }
-
-        const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${keyInput}`;
-        document.getElementById('model-list-result').style.display = 'block';
-        document.getElementById('model-list-text').innerText = "查詢中...";
-
-        try {
-            const response = await fetch(url);
-            const data = await response.json();
-            if (data.models) {
-                // 過濾出包含 'flash' 或 'pro' 的模型
-                const names = data.models
-                    .map(m => m.name.replace('models/', ''))
-                    .filter(n => n.includes('flash') || n.includes('pro'))
-                    .join('\n');
-                document.getElementById('model-list-text').innerText = "可用模型:\n" + names;
-            } else {
-                document.getElementById('model-list-text').innerText = JSON.stringify(data, null, 2);
-            }
-        } catch (e) {
-            document.getElementById('model-list-text').innerText = "查詢失敗: " + e.message;
         }
     }
 
@@ -269,36 +271,21 @@
     window.onload = function() {
         loadData();
         updateHomeUI();
-        // 填入設定頁面的值
         document.getElementById('api-key-input').value = apiKey;
         document.getElementById('model-name-input').value = modelName;
-        
         if(!apiKey) openApiModal();
     };
 
     function loadData() {
-        const saved = localStorage.getItem('engApp_user_ai');
+        const saved = localStorage.getItem('engApp_user_v3');
         if (saved) userState = JSON.parse(saved);
     }
-
-    function saveData() {
-        localStorage.setItem('engApp_user_ai', JSON.stringify(userState));
-    }
+    function saveData() { localStorage.setItem('engApp_user_v3', JSON.stringify(userState)); }
 
     async function startQuiz() {
-        const btn = document.getElementById('start-btn');
-        const loader = document.getElementById('ai-loader');
-        const loadText = document.getElementById('loading-text');
-        
-        btn.style.display = 'none';
-        loader.style.display = 'block';
-        loadText.style.display = 'block';
-
+        toggleLoader(true);
         const questions = await generateQuestions(userState.level);
-
-        loader.style.display = 'none';
-        loadText.style.display = 'none';
-        btn.style.display = 'block';
+        toggleLoader(false);
 
         if (questions && questions.length > 0) {
             currentSession.questions = questions;
@@ -309,75 +296,111 @@
         }
     }
 
-    // --- Settings Management ---
-    function openApiModal() { document.getElementById('api-modal').style.display = 'flex'; }
-    function closeApiModal() { document.getElementById('api-modal').style.display = 'none'; }
-    function saveSettings() {
-        const keyInput = document.getElementById('api-key-input').value.trim();
-        const modelInput = document.getElementById('model-name-input').value.trim();
-        
-        if(keyInput && modelInput) {
-            apiKey = keyInput;
-            modelName = modelInput;
-            localStorage.setItem('gemini_api_key', apiKey);
-            localStorage.setItem('gemini_model_name', modelName);
-            closeApiModal();
-            alert("設定已儲存！");
-        }
-    }
-
-    // --- Rendering & Game Loop (Standard) ---
-    function showScreen(id) {
-        document.querySelectorAll('.screen').forEach(el => el.style.display = 'none');
-        document.getElementById(id).style.display = 'flex';
-    }
-
-    function updateHomeUI() {
-        const levels = ["N/A", "Level 1 (Beginner)", "Level 2 (Elementary)", "Level 3 (Intermediate)", "Level 4 (Upper)", "Level 5 (Advanced)"];
-        document.getElementById('level-display').innerText = levels[userState.level] || "Master";
-        
-        if (userState.history.length > 0) {
-            const last = userState.history[userState.history.length - 1];
-            document.getElementById('last-log').innerText = `${last.date} | Score: ${last.score}%`;
-        }
-    }
-
     function renderQuestion() {
         const q = currentSession.questions[currentSession.currentIndex];
+        
+        // Update Header Stats
         document.getElementById('q-counter').innerText = `Q: ${currentSession.currentIndex + 1}/${TOTAL_QUESTIONS}`;
         document.getElementById('score-display').innerText = `Score: ${currentSession.score}`;
         document.getElementById('progress-bar').style.width = `${((currentSession.currentIndex) / TOTAL_QUESTIONS) * 100}%`;
-        document.getElementById('q-text').innerText = q.q;
         
-        document.getElementById('answer-input').value = '';
-        document.getElementById('answer-input').disabled = false;
-        document.getElementById('feedback-msg').innerText = '';
+        // Reset UI Elements
+        document.getElementById('feedback-msg').style.display = 'none';
+        document.getElementById('feedback-msg').className = 'feedback';
         document.getElementById('submit-btn').style.display = 'block';
         document.getElementById('next-btn').style.display = 'none';
         document.getElementById('mic-btn').classList.remove('listening');
+
+        // Set Question Content
+        document.getElementById('q-type').innerText = q.type.toUpperCase();
+        document.getElementById('q-text').innerText = q.q;
+
+        // Render based on Type
+        const inputArea = document.getElementById('input-area');
+        const choiceArea = document.getElementById('choice-area');
+        const inputField = document.getElementById('answer-input');
+
+        if (q.type === 'choice') {
+            // Mode: Multiple Choice
+            inputArea.style.display = 'none';
+            choiceArea.style.display = 'grid';
+            choiceArea.innerHTML = ''; // clear old buttons
+            currentSession.selectedOption = null;
+
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(btn, opt);
+                choiceArea.appendChild(btn);
+            });
+        } else {
+            // Mode: Text Input (translate, grammar, fix)
+            inputArea.style.display = 'block';
+            choiceArea.style.display = 'none';
+            inputField.value = '';
+            inputField.disabled = false;
+            inputField.focus();
+        }
     }
 
-    function checkAnswer() {
-        const input = document.getElementById('answer-input').value.trim().toLowerCase();
-        const currentQ = currentSession.questions[currentSession.currentIndex];
-        const possibleAnswers = Array.isArray(currentQ.a) ? currentQ.a : [currentQ.a];
-        
-        const cleanInput = input.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
-        let isCorrect = possibleAnswers.some(ans => 
-            ans.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"") === cleanInput
-        );
+    // For Multiple Choice Selection
+    function selectOption(btnElement, text) {
+        // Clear previous selection
+        document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        btnElement.classList.add('selected');
+        currentSession.selectedOption = text;
+    }
 
-        const feedbackEl = document.getElementById('feedback-msg');
-        if (isCorrect) {
-            currentSession.score++;
-            feedbackEl.innerText = "✅ Correct!";
-            feedbackEl.className = 'feedback correct';
+    function submitAnswer() {
+        const q = currentSession.questions[currentSession.currentIndex];
+        let userAns = "";
+
+        if (q.type === 'choice') {
+            if (!currentSession.selectedOption) return; // No selection
+            userAns = currentSession.selectedOption;
         } else {
-            feedbackEl.innerText = `❌ Wrong. Answer: ${possibleAnswers[0]}`;
-            feedbackEl.className = 'feedback wrong';
+            userAns = document.getElementById('answer-input').value.trim();
+            if (!userAns) return;
         }
 
-        document.getElementById('answer-input').disabled = true;
+        // Check Answer Logic
+        const correctAns = q.a.toLowerCase().trim();
+        const userAnsLower = userAns.toLowerCase().trim();
+        const cleanUser = userAnsLower.replace(/[^\w\s]/gi, ''); // simple cleanup
+        const cleanCorrect = correctAns.replace(/[^\w\s]/gi, '');
+
+        // Flexible matching (checks strict, clean, or inclusion for long sentences)
+        let isCorrect = (cleanUser === cleanCorrect) || (userAnsLower === correctAns);
+        
+        // Special logic for "fix" questions: if user types full correct sentence
+        if (q.type === 'fix' && userAnsLower.includes(correctAns)) isCorrect = true;
+
+        const feedbackEl = document.getElementById('feedback-msg');
+        feedbackEl.style.display = 'block';
+
+        if (isCorrect) {
+            currentSession.score++;
+            feedbackEl.innerText = "✅ Excellent! Correct.";
+            feedbackEl.classList.add('correct');
+            // Visual feedback for buttons
+            if(q.type === 'choice') document.querySelector('.option-btn.selected').classList.add('correct');
+        } else {
+            feedbackEl.innerText = `❌ Wrong. Answer: ${q.a}`;
+            feedbackEl.classList.add('wrong');
+            if(q.type === 'choice') {
+                document.querySelector('.option-btn.selected').classList.add('wrong');
+                // Highlight real answer
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    if(btn.innerText.toLowerCase() === correctAns) btn.classList.add('correct');
+                });
+            }
+        }
+
+        // Lock inputs
+        if(q.type !== 'choice') document.getElementById('answer-input').disabled = true;
+        else document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
         document.getElementById('submit-btn').style.display = 'none';
         document.getElementById('next-btn').style.display = 'block';
     }
@@ -395,10 +418,10 @@
         let msg = "Level Unchanged.";
         if (percentage >= 80 && userState.level < 5) {
             userState.level++;
-            msg = "Level Up! ⬆️ 下次題目會變難。";
-        } else if (percentage <= 40 && userState.level > 1) {
+            msg = "Level Up! ⬆️ AI 將提升題目難度。";
+        } else if (percentage <= 50 && userState.level > 1) {
             userState.level--;
-            msg = "Level Down ⬇️ 下次題目會簡單點。";
+            msg = "Level Down ⬇️ AI 將調整為基礎題目。";
         }
 
         document.getElementById('level-adjustment-msg').innerText = msg;
@@ -407,12 +430,42 @@
         showScreen('screen-result');
     }
 
-    function goHome() {
-        updateHomeUI();
-        showScreen('screen-home');
+    // --- Helpers ---
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+        document.getElementById(id).style.display = 'flex';
+    }
+    
+    function toggleLoader(show) {
+        document.getElementById('start-btn').style.display = show ? 'none' : 'block';
+        document.getElementById('ai-loader').style.display = show ? 'block' : 'none';
+        document.getElementById('loading-text').style.display = show ? 'block' : 'none';
     }
 
-    // --- Speech Logic ---
+    function updateHomeUI() {
+        const levels = ["Start", "Beginner", "Elementary", "Intermediate", "Upper-Intermediate", "Advanced"];
+        document.getElementById('level-display').innerText = `Level ${userState.level}: ${levels[userState.level] || "Master"}`;
+        
+        if (userState.history.length > 0) {
+            const last = userState.history[userState.history.length - 1];
+            document.getElementById('last-log').innerText = `📅 ${last.date} | 分數: ${last.score}%`;
+        }
+    }
+
+    // Settings Modal
+    function openApiModal() { document.getElementById('api-modal').style.display = 'flex'; }
+    function closeApiModal() { document.getElementById('api-modal').style.display = 'none'; }
+    function saveSettings() {
+        apiKey = document.getElementById('api-key-input').value.trim();
+        modelName = document.getElementById('model-name-input').value.trim();
+        localStorage.setItem('gemini_api_key', apiKey);
+        localStorage.setItem('gemini_model_name', modelName);
+        closeApiModal();
+        alert("設定已更新！");
+    }
+
+    // Speech Recognition
     let recognition;
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -421,24 +474,14 @@
         recognition.continuous = false;
         recognition.interimResults = false;
 
-        recognition.onstart = () => {
-            document.getElementById('mic-btn').classList.add('listening');
-            document.getElementById('answer-input').placeholder = "Listening...";
-        };
-        recognition.onend = () => {
-            document.getElementById('mic-btn').classList.remove('listening');
-            document.getElementById('answer-input').placeholder = "Type or Speak...";
-        };
+        recognition.onstart = () => { document.getElementById('mic-btn').classList.add('listening'); };
+        recognition.onend = () => { document.getElementById('mic-btn').classList.remove('listening'); };
         recognition.onresult = (event) => {
             let text = event.results[0][0].transcript;
             document.getElementById('answer-input').value = text.replace(/\.$/, "");
         };
-    } else {
-        document.getElementById('mic-btn').style.display = 'none';
-    }
-    function toggleSpeech() {
-        if(recognition) try { recognition.start(); } catch(e) { recognition.stop(); }
-    }
+    } else { document.getElementById('mic-btn').style.display = 'none'; }
+    function toggleSpeech() { if(recognition) try { recognition.start(); } catch(e) { recognition.stop(); } }
 </script>
 </body>
 </html>
