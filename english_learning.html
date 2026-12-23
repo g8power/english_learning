@@ -34,6 +34,8 @@ label{font-size:.9rem;color:#d1d5db;font-weight:700}select{width:100%;padding:13
  <button class="big alt" onclick="start('review')" id="reviewBtn">🔁 複習錯題</button>
  <button class="big alt" onclick="start('listen')">🎧 聽力專練 10 題</button>
  <button class="big alt" onclick="startAI()" id="aiBtn">🤖 AI 出題（需 Key）</button>
+ <button class="big alt" onclick="copyForClaude()">📋 複製進度＋錯題給 Muse</button>
+ <button class="big alt" onclick="exportProgress()">💾 匯出進度檔</button>
  </div><div class="ver">版本 v4</div>
 </section>
 <section id="quiz" style="display:none">
@@ -61,6 +63,8 @@ label{font-size:.9rem;color:#d1d5db;font-weight:700}select{width:100%;padding:13
 <label>Gemini API Key（選配，AI 出題用）</label><input type="password" id="apiKey" placeholder="不填也能玩內建題庫">
 <label>Model</label><input id="model" value="gemini-2.0-flash-exp">
 <button class="big" onclick="saveSet()">儲存</button><button class="big alt" onclick="closeSet()">取消</button>
+<label>匯入進度（貼上 Muse 給的進度 JSON）</label><input id="importBox" placeholder='{"level":...}'>
+<button class="big alt" onclick="importProgress()">匯入進度</button>
 <button class="big alt" onclick="if(confirm('清除所有學習紀錄？')){localStorage.removeItem('eng_v4');location.reload()}">清除紀錄</button>
 <div class="ver">版本 v4</div></div></div>
 <script>
@@ -135,5 +139,11 @@ function openSet(){$('apiKey').value=apiKey;$('model').value=modelName;$('setCou
 function closeSet(){$('modal').style.display='none'}
 function saveSet(){apiKey=$('apiKey').value.trim();modelName=$('model').value.trim()||modelName;cfg.count=+$('setCount').value;cfg.rate=+$('setRate').value;
  localStorage.setItem('gemini_api_key',apiKey);localStorage.setItem('gemini_model_name',modelName);localStorage.setItem('eng_cfg',JSON.stringify(cfg));closeSet();home()}
+
+function copyForClaude(){const wrong=Object.values(S.wrong).map(w=>w.q.q+' → '+w.q.a);
+ const txt=`Muse，這是我的英語學習進度，請依此幫我出練習/講解錯題：\n等級 Level ${S.level} ${LEVELS[S.level]}\n連續學習 ${S.streak} 天，累計答對 ${S.totalCorrect}，上次分數 ${S.history.length?S.history[S.history.length-1].score+'%':'無'}\n待複習錯題 ${wrong.length} 題：\n${wrong.join('\n')||'（無）'}\n進度JSON:${JSON.stringify({level:S.level,streak:S.streak,totalCorrect:S.totalCorrect,history:S.history.slice(-5),wrong:Object.keys(S.wrong)})}`;
+ navigator.clipboard.writeText(txt).then(()=>alert('已複製！貼到 Muse 對話就可以讓 Muse 依進度出題/講解')).catch(()=>prompt('複製這段給 Muse：',txt))}
+function exportProgress(){const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='english-progress.json';a.click()}
+function importProgress(){try{const d=JSON.parse($('importBox').value);if(!d.level)throw 0;S=Object.assign(S,d);save();closeSet();home();alert('匯入成功')}catch(e){alert('格式不對，請貼完整進度 JSON')}}
 home();
 </script></body></html>
